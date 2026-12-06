@@ -86,6 +86,10 @@ Suggestion and Mitigation:
 -	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
 - Required that the operator be identified before making a change.
 
+AI Usage: 
+- I asked ChatGPT to examine the audit logging code for CWE-778 (Insufficient Logging) and focus on actions performed by admins. Check whether the logging code identifies key details such as what actions were performed, what accounts where affected, and who made the changes. I also asked it to point out code that performs actions that are hard to trace. I then asked if there any other CWEs this finding could apply to and it mapped CWE-223 (Omission of Security Relevant Information) as well. AI was also used to help with the mapping of CWE’s to the findings of the automated scans as well. This made the analyses easier because it gave us examples of what to look for in the code during the manual reviews. I also ask for help with styling and formatting of charts for a clearing presentation of automated findings.
+
+
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
 ![codeql_results](images/codeql_results.png)  
@@ -122,7 +126,7 @@ Full Reports
 - [Semgrep](reports/Semgrep.md)
 - [Bandit](reports/Bandit.md)
   
-AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
+AI Usage: Asked ChatGPT To create separate markdown reports for each scan. I also asked for help with mapping CWE's to findings in the automated scans. 
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
 everyone add a section based on there part
@@ -135,9 +139,25 @@ everyone add a section based on there part
   * **Risk level:** Low and accepted in the case of Zulip, after looking at the examples that CodeQL came back with, most of the true positives came from management commands that required admin shell access. In the case where an attacker managed to get admin shell access, they would be able to print users' email addresses, API keys, but not the passwords due to the SALT point discussed in the earlier finding.  
   * **Key findings:** Most findings for this CWE ended up being false positives. There were a total of 24 findings and 14 ended up being false positives. 3 involved production code logging identifiers or emails, 4 were management commands, and 3 were in test code.  
 
+* CWE-327 – Use of a Broken or Risky Cryptographic Algorithm 
+  * **Risk level:** High according to Bandit and CodeQl. Some parts of the Zulip application are using SHA-1 which is a weak hashing algorithm. If the system depends on different user objects producing different hashes, to user’s objects producing the same hash could cause serious security issues.  
+  * **Key findings:** Zulip uses this hashing algorithms to turn email address into cache keys so that user and bot profiles can be accessed quicker. We still need to confirm if hash collisions occur in the app during runtime to accurately assess this finding. 
+
+* CWE- 778 – Insufficient Logging
+  * **Risk level:** Low because this command requires server access and the main risk focuses on whether the change is traceable. 
+  * **Key findings:** When someone grants or removes permissions to create users, Zulip records the affected account, the changed and the time. However, it leaves out who made the change. If multiple people manage the server, the log would not be able to identify who made the change. Recording who made the change would resolve this issue and ensure non-repudiation.  
+
+* CWE- 89 – SQL Injection 
+  * **Risk level:** High according to the Semgrep report. Semgrep rated 49 SQL alerts as high. However, after looking at the code, this finding could be rated a low risk because of how Zulip’s code for messaging is implemented. 
+  * **Key findings:** SQL injections occur when unauthorized data is interpreted as SQL code instead regular of data. This vulnerability could allow unauthorized users to read or change data they should not have access to. The flagged Zulip code only allows the user to click the Mark as Read button for messages. This only triggers the instructions that are already written in the code. It does not allow the user to input data that could make changes to the database. More review is still needed.
+
+
+
 ### OSS Project Pull Requests, Issues, Discussions  
 ?
 ## Collaboration  
 Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later.  
   
-Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it.  
+Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it. 
+
+Michael - I conducted a manual code review for findings that applied to CWE-778 (Insufficient Logging) and mapped CWE-223 (Omission of Security Relevant Information). I also worked with Tyler on some of the automated scans as well. This assignment showed me how through a code review can and should be. I do code reviews at work, but I was surprised by how much deeper I had to go for this assignment. At work, we mostly review findings from automated scans, so I don’t usually spend as much time going through the code myself. I think automated scans are extremely helpful, and reviewing the code manually gave me a better understanding of how Zulip works. It also taught me more things I should look out for when conducting code reviews in the future.
