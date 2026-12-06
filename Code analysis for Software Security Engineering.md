@@ -87,7 +87,33 @@ Suggestion and Mitigation:
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
 ![codeql_results](images/codeql_results.png)  
-who ran code add this piece  
+
+Semgrep 
+
+We ran Semgrep Community Edition 1.188.0 against the latest commit from Zulip's main branch. Semgrep scanned the Git-tracked files using its default community ruleset (--config p/default). It ran 605 rules across 6,216 files and reported 302 findings. Of the 302 findings, 73 were rated high, 225 medium, and 4 low. None were rated critical. The table below lists all 73 high-severity alerts and the CWEs mapped them to.
+
+
+| CWE | Finding | Vulnerability description from Semgrep  | Severity | Alerts |
+|---|---|---|---|---:|
+| CWE-89 | SQL injection | Avoiding SQL string concatenation: untrusted input concatenated with raw SQL query can result in SQL Injection. In order to execute raw query safely, prepared statement should be used. SQLAlchemy provides TextualSQL to easily used prepared statement with named parameters. For complex SQL composition, use SQL Expression Language or Schema Definition Language. In most cases, SQLAlchemy ORM will be a better option. | High | 49 |
+| CWE-798 | Generic API key | Generic API Key detected | High | 8 |
+| CWE-798 | AWS access key ID | AWS Access Key ID Value detected. This is a sensitive credential and should not be hardcoded here. Instead, read this value from an environment variable or keep it in a separate, private file. | High | 7 |
+| CWE-798 | Heroku API key | Heroku API Key detected | High | 6 |
+| CWE-113 | HTTP header injection | The $s3_hostname path parameter is added as a header in the response. This could allow an attacker to inject a newline and add a new header into the response. This is called HTTP response splitting. To fix, do not allow whitespace in the path parameter: '[^\s]+'. | High | 1 |
+| CWE-250 | Unnecessary container privileges | By not specifying a USER, a program in the container may run as 'root'. This is a security hazard. If an attacker can control a process running as root, they may have control over the container. Ensure that the last USER in a Dockerfile is a USER other than 'root'. | High | 1 |
+| CWE-776 | XML entity expansion | Detected use of xmlrpc. xmlrpc is not inherently safe from vulnerabilities. Use defusedxml.xmlrpc instead. | High | 1 |
+| | **Total high-severity alerts** | | | **73** |
+
+Bandit 
+
+Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,222 low. The table below lists all 14 high-severity alerts and the CWEs mapped them to.
+
+| CWE | Finding | Vulnerability description from Bandit  | Severity | Alerts |
+|---|---|---|---|---:|
+| CWE-327 | Weak SHA-1 hashing (B324) | Use of weak SHA1 hash for security. Consider usedforsecurity=False | High | 12 |
+| CWE-327 | Weak MD5 hashing (B324) | Use of weak MD5 hash for security. Consider usedforsecurity=False | High | 1 |
+| CWE-94 | Jinja2 template autoescaping (B701) | Using jinja2 templates with autoescape=False is dangerous and can lead to XSS. Ensure autoescape=True or use the select_autoescape function to mitigate XSS vulnerabilities. | High | 1 |
+| | **Total high-severity alerts** | | | **14** |
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
 everyone add a section based on there part 
