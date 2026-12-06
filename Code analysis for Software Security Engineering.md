@@ -114,13 +114,12 @@ Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,
 | CWE-327 | Weak MD5 hashing (B324) | Use of weak MD5 hash for security. Consider usedforsecurity=False | High | 1 |
 | CWE-94 | Jinja2 template autoescaping (B701) | Using jinja2 templates with autoescape=False is dangerous and can lead to XSS. Ensure autoescape=True or use the select_autoescape function to mitigate XSS vulnerabilities. | High | 1 |
 | | **Total high-severity alerts** | | | **14** |
-
 Full Reports 
 - [CodeQL](reports/Semgrep.md)
 - [Semgrep](reports/CodeQL.md)
 - [Bandit](reports/Bandit.md)
   
-Ai Usage: Asked ChatGPT To create seperate markdown reports for each scan
+AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
 everyone add a section based on there part 
