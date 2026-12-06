@@ -2,9 +2,10 @@
 For our code review strategy, we decided to do _scenario-based__ for our manual code review and ___ for our automated code review.  
 
 ### What challenges did we expect before starting the code review?  
-payten
+* In terms of starting this part, it was essential for our team to pick the right code review strategy to set ourselves up for success. As we were considering check-list as an alternative, scenario based helped bring in all other aspects from previous sections as those were; assurance cases, mis-use cases, and threat modeling. This strategy is only effective as it defines the criteria for what its representing. Each member was tasked with looking at past scenarios from one of the three previous sections. This gives different perspective and reviewers, to look at the code and what hows its designed and what security flaws are brought to light. This is effective and shows that even in a system when 'no results are found' does not mean there are no flaws. So, by applying this knowledge to our project there will always be some type of improvement needed to be made.
+* The challenges technically were going to be making sense of using tools and what the scan was trying to say. This was also helpful to have multiple people tackle this segment to know results are consistent and both can brainstorm how to start this project off most thoroughly. But, as most things some issues will arise the more things are worked on. 
 ### How did our code review strategy attempt to address the anticipated challenge?  
-payten
+
 ## Findings from our Manual Code Review  
 
 Assurance Case: Account Issues 
