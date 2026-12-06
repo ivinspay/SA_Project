@@ -45,7 +45,7 @@ positive, or something to investigate remediation.
 
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
-![codeql_results)[images/codeql_results.png]  
+![codeql_results](images/codeql_results.png)  
 who ran code add this piece  
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
