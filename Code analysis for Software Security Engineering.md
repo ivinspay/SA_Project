@@ -32,9 +32,6 @@ Weaknesses:
 
 <img width="635" height="481" alt="Screenshot 2026-12-05 at 7 18 24 PM" src="https://github.com/user-attachments/assets/d6ed12b9-73c1-4c9b-be55-071adfd00ad3" />
 
-* CWE-117: Improper Output Neutralization for Logs --> Claims: 4 and 5
-C4/SR24: Validate profile update requests.
-C5/SR25: Keep audit log of profile/account changes.
 
 ## Findings from our Automated Code Scanning  
 who ran code add this piece
