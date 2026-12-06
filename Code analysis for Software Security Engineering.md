@@ -8,7 +8,7 @@ payten
 ## Findings from our Manual Code Review  
 
 Assurance Case: Account Issues 
-* CWE-862: Missing Authorization --> Claims: 1, 2, 3
+* 1) CWE-862: Missing Authorization --> Claims: 1, 2, 3
 C1/SR21: Verify user authorization for profile changes.
 C2/SR22: Prevent unauthorized profile changes.
 C3/SR23: Admins can restrict profile changes (policy/config).
@@ -34,7 +34,7 @@ Weaknesses:
 
 **AI Notes**: Asked chat based on Assurance Case that if it can narrow down exact files to look specific CWE and thats how each gathered data accordingly and efficiently. Focused on Claims 1-3 instead of 4 and 5 for that case, while it shows more of systems weakness at authorization level. 
 
-* CWE-532: Insertion of Sensitive Information into Log Files
+* 2) CWE-532: Insertion of Sensitive Information into Log Files
   
 CodeQL found 24 instances of Clear-text logging of sensitive information. Diving into a few of these, I found that in instance #41 there is a management command that would print the login info such as a user’s email, password, and API key to the admin terminal. The 
 admin would have to use manage.py print_initial_password. This is a legitimate pattern but should be marked as accepted risk because in zerver/lib/initial_password.py, initial_password only generates a password when INITIAL_PASSWORD_SALT is set, which Zulip only does 
