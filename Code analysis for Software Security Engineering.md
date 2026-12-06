@@ -90,7 +90,7 @@ For one of our automated code scanning tools, we decided to use CodeQL built int
 
 Semgrep 
 
-We ran Semgrep Community Edition 1.188.0 against the latest commit from Zulip's main branch. Semgrep scanned the Git-tracked files using its default community ruleset (--config p/default). It ran 605 rules across 6,216 files and reported 302 findings. Of the 302 findings, 73 were rated high, 225 medium, and 4 low. None were rated critical. The table below lists all 73 high-severity alerts and the CWEs mapped them to.
+We ran Semgrep Community Edition 1.188.0 against the latest commit from Zulip's main branch. Semgrep scanned the Git-tracked files using its default community ruleset (--config p/default). It ran 605 rules across 6,216 files and reported 302 findings. Of the 302 findings, 73 were rated high, 225 medium, and 4 low. None were rated critical. The table below lists all 73 high-severity alerts and the mapped CWEs.
 
 
 | CWE | Finding | Vulnerability description from Semgrep  | Severity | Alerts |
@@ -106,7 +106,7 @@ We ran Semgrep Community Edition 1.188.0 against the latest commit from Zulip's 
 
 Bandit 
 
-Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,222 low. The table below lists all 14 high-severity alerts and the CWEs mapped them to.
+Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,222 low. The table below lists all 14 high-severity alerts and the mapped CWEs.
 
 | CWE | Finding | Vulnerability description from Bandit  | Severity | Alerts |
 |---|---|---|---|---:|
