@@ -5,7 +5,7 @@ For our code review strategy, we decided to do _scenario-based__ for our manual 
 payten
 ### How did our code review strategy attempt to address the anticipated challenge?  
 payten
-## Findings from our Manual Code Review  - (Asked chat based on each part that if it can narrow down exact files to look specific CWE and thats how each gathered data accordingly)
+## Findings from our Manual Code Review  
 
 Assurance Case: Account Issues 
 * CWE-862: Missing Authorization --> Claims: 1, 2, 3
@@ -31,6 +31,8 @@ Weaknesses:
 * Another weakness within code is that Zulip does show that it checks for if admin and if its the owner before changing roles. This is good in terms of security, but if they are trying to prevent unauthorized admins to modify outside role then there need to be checks constantly to catch anyone user at any time. 
 
 <img width="635" height="481" alt="Screenshot 2026-12-05 at 7 18 24 PM" src="https://github.com/user-attachments/assets/d6ed12b9-73c1-4c9b-be55-071adfd00ad3" />
+
+**AI Notes**: Asked chat based on Assurance Case that if it can narrow down exact files to look specific CWE and thats how each gathered data accordingly and efficiently. Focused on Claims 1-3 instead of 4 and 5 for that case, while it shows more of systems weakness at authorization level. 
 
 * CWE-532: Insertion of Sensitive Information into Log Files
   
