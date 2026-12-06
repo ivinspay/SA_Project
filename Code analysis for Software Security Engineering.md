@@ -86,6 +86,36 @@ Suggestion and Mitigation:
 -	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
 - Required that the operator be identified before making a change.
 
+Assurance Case: Notifications
+
+CWE-327: Use of a Broken or Risky Cryptographic Algorithm (and CWE-328: Use of Weak Hash) --> Claims: C1, C2
+C1: Push notifications reach only the intended recipient.
+C2: Notification content is unreadable in transit.
+
+Evidence E1: End-to-end encryption (specifically Zulip's push notification payload encryption using PUSH_NOTIFICATION_ENCRYPTION_ONLINE / zlib + Fernet/AES symmetric encryption between the Zulip server, mobile push notification bouncer, and mobile client).
+Rebuttal R1 / R3: A malicious actor intercepts a message in transit, or weak/outdated cryptographic primitives expose notification payloads while routed through external push gateways (APNs/FCM/bouncer).
+
+File referenced: zerver/lib/push_notifications.py (and zilencer/views.py for bouncer relay handling)
+
+Description and Risk: Zulip encrypts mobile push notification payloads before forwarding them through the Zulip Mobile Push Notification Service (bouncer) to Apple (APNs) and Google (FCM) so that third-party push relays cannot read message content in transit (supporting C2 and E1). However, if any fallback path, legacy mobile client compatibility mode, or auxiliary token/digest calculation relies on weak cryptographic algorithms or hashing (CWE-327 / CWE-328), an attacker intercepting traffic (R1) or compromising a relay could weaken confidentiality guarantees.
+
+Weaknesses / Code Check Areas: Verify that push payload encryption strictly enforces modern authenticated encryption (such as AES-GCM or Fernet with SHA-256 HMAC) and rejects unencrypted or legacy weak-cipher fallbacks for registered push devices.
+
+CWE-338: Use of Cryptographically Weak PRNG (and CWE-330: Use of Insufficiently Random Values) --> Claims: C1, C3, C4
+C1: Push notifications reach only the intended recipient.
+C3: Only authenticated servers and devices can send/receive notifications.
+C4: Compromised accounts can be cut off.
+
+Evidence E2 / E3: Authenticated device/push registration (PushDeviceToken registration and per-device encryption keys) and API key/session/device token revocation upon account deactivation.
+
+File referenced: zerver/views/push_notifications.py and zerver/lib/push_notifications.py
+
+Description and Risk: When a mobile device registers to receive push notifications, Zulip associates a device token (apns_device_token / gcm_registration_id) and symmetric encryption key with the authenticated user session (C3 / E3), and revokes/unregisters those device tokens when a user logs out or deactivates their account (C4 / E2). If per-device encryption keys, challenge nonces, or push registration identifiers were generated using a non-cryptographic PRNG (like Python's standard random module instead of secrets or os.urandom), an attacker could predict device registration secrets or hijack push notification delivery intended for another recipient (C1).
+
+Suggestion and Mitigation: Ensure all push device encryption keys and registration secrets are generated exclusively via secrets.token_bytes() / os.urandom(), and confirm PushDeviceToken records are immediately invalidated during user deactivation or session revocation.
+
+**AI Note:** I initially used Gemini to map specific CWEs to the CodeQL results, then looking at the assurance cases, used Gemini to map the assurance cases and specific CWEs.
+
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
 ![codeql_results](images/codeql_results.png)  
