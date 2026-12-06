@@ -32,12 +32,25 @@ Weaknesses:
 
 <img width="635" height="481" alt="Screenshot 2026-12-05 at 7 18 24 PM" src="https://github.com/user-attachments/assets/d6ed12b9-73c1-4c9b-be55-071adfd00ad3" />
 
-* CWE-117: Improper Output Neutralization for Logs --> Claims: 4 and 5
+* CWE-117: Improper Output Neutralization for Logs --> Claims: 4 and 5  
+
+CodeQL found 24 instances of Clear-text logging of sensitive information. Diving into a few of these, I found that in instance #41 there is a management command that would print the login info such as a user’s email, password, and API key to the admin terminal. The 
+admin would have to use manage.py print_initial_password. This is a legitimate pattern but should be marked as accepted risk because in zerver/lib/initial_password.py, initial_password only generates a password when INITIAL_PASSWORD_SALT is set, which Zulip only does 
+in development. In production servers, it returns None. However, the API key will still be printed in a production server. This is a low risk because running the command requires shell access to the server. I also checked other findings and found that they print logged 
+file paths and IDs which are not sensitive, so I classified them as false positives.  
+  
+**AI note**: I figured out how to run CodeQL on the code repository but when checking the results, it didn’t really make a whole lot of sense to me. When doing research on how past teams tackled this portion of the project, I noticed a handful of people mentioned their 
+use of AI to help tackle the code review. I asked Claude for some recommendations on things to look for in the results of the CodeQL response, and had it group the findings by CWE. I also asked how to determine if the risk should be classified as accepted, a false 
+positive, or something to investigate remediation.  
 
 ## Findings from our Automated Code Scanning  
-who ran code add this piece
+For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
+![codeql_results)[/images/codeql_results.png]  
+who ran code add this piece  
+
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
 everyone add a section based on there part 
+
 ### OSS Project Pull Requests, Issues, Discussions  
 
 ## Collaboration  
