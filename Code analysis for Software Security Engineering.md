@@ -5,7 +5,9 @@ For our code review strategy, we decided to do __scenario-based__ for our manual
 * In terms of starting this part, it was essential for our team to pick the right code review strategy to set ourselves up for success. As we were considering check-list as an alternative, scenario based helped bring in all other aspects from previous sections as those were; assurance cases, mis-use cases, and threat modeling. This strategy is only effective as it defines the criteria for what its representing. Each member was tasked with looking at past scenarios from one of the three previous sections. This gives different perspective and reviewers, to look at the code and what hows its designed and what security flaws are brought to light. This is effective and shows that even in a system when 'no results are found' does not mean there are no flaws. So, by applying this knowledge to our project there will always be some type of improvement needed to be made.
 * The challenges technically were going to be making sense of using tools and what the scan was trying to say. This was also helpful to have multiple people tackle this segment to know results are consistent and both can brainstorm how to start this project off most thoroughly. But, as most things some issues will arise the more things are worked on. 
 ### How did our code review strategy attempt to address the anticipated challenge?  
-
+* The code review provided a structural way of each person looking at past sections and what was deemed to be a weakness in current systems code. This then takes a deeper dive to then understand what the source code is saying, while also using scanning tools to give other information. Security itself is following guidelines and interpreting data differently based on what team is looking for or trying to convey. The approach of how every person did on displaying each CWE gives such great insight that really enhanced Zulips current layout. 
+* The tools on other hand, conducted a more thorough code review not just simply scanning code. Zulips codebase had over 9,000 files and 500,000 lines of code...which is ALOT. The automated scanning tools, were able to scan 6,000 files. This narrowed down which parts of the codebase required/needed further manual investigation and then identifying where security controls were implemented. The tools also made it much easier to map and identify threats to their corresponding CWEs and then that conducted more targeted code process elimination. At that point, everyone manages to determining whether the existing security controls were sufficent enoough to mitigate threats we specifically recongnized. The amount of tinme saved reduced the amount of code needed for a mmore manual code review approach.
+  
 ## Findings from our Manual Code Review  
 
 Assurance Case: Account Issues 
@@ -123,8 +125,13 @@ Full Reports
 AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
-everyone add a section based on there part 
+everyone add a section based on there part
+
+* CWE Mapping: CWE-862: Missing Authorization
+* Risk level: Low, based on review of source code this component checks more permissions before allowing role changes. That is only negative if the name of user is changed to allow access so since the 'full name' function passes through more checks seems to be a positive outcome. 
+* Key findings: The impact of authorization checks are huge and if one is missing, could modify another user's account privileges to need to access any information needed. To note, this could be a bigger issue if no additional testing is done to analyze permissions checks more regularly through all aspects when looking at authorization. 
 
 ### OSS Project Pull Requests, Issues, Discussions  
 
 ## Collaboration  
+Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. 
