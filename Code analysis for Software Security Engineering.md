@@ -117,7 +117,7 @@ Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,
 
 Full Reports 
 - [CodeQL](reports/Semgrep.md)
-- [Semgrep](reports/CodeQl.md)
+- [Semgrep](reports/CodeQL.md)
 - [Bandit](reports/Bandit.md)
   
 Ai Usage: Asked ChatGPT To create seperate markdown reports for each scan
