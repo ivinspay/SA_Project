@@ -45,6 +45,45 @@ file paths and IDs which are not sensitive, so I classified them as false positi
 use of AI to help tackle the code review. I asked Claude for some recommendations on things to look for in the results of the CodeQL response, and had it group the findings by CWE. I also asked how to determine if the risk should be classified as accepted, a false 
 positive, or something to investigate remediation.  
 
+
+Missing Operator Identity in Audit Log
+
+- Location: zerver/actions/users.py
+-	Related Misuse Case: Hide unauthorized admin
+-	Threat report: Finding #25 Insufficient Auditing
+- Related CWE-778: Insufficient Logging, CWE-223: Omission of Security-relevant Information
+
+
+```
+def do_change_can_create_users(user_profile: UserProfile, value: bool) -> None:
+    event_time = timezone_now()
+    old_value = user_profile.can_create_users
+
+    user_profile.can_create_users = value
+    user_profile.save(update_fields=["can_create_users"])
+
+    RealmAuditLog.objects.create(
+        realm=user_profile.realm,
+        event_type=AuditLogEventType.USER_SPECIAL_PERMISSION_CHANGED,
+        event_time=event_time,
+        acting_user=None,
+        modified_user=user_profile,
+        extra_data={
+            RealmAuditLog.OLD_VALUE: old_value,
+            RealmAuditLog.NEW_VALUE: value,
+            "property": "can_create_users",
+        },
+    )
+
+```
+Description and Risk
+- Zulip logs when a server operator grants or revokes permissions to create users. The audit log identifies the account affected, time of change, and what was changed. However, it leaves out who made the change. This creates a problem when an unauthorize change is made and the team unable to figure who made the change. 
+
+Suggestion and Mitigation: 
+-	Include the identity of the Sever operator who made the change. 
+-	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
+- Required that the operator be identified before making a change.
+
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
 ![codeql_results](images/codeql_results.png)  
