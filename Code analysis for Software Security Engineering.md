@@ -86,6 +86,12 @@ Suggestion and Mitigation:
 -	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
 - Required that the operator be identified before making a change.
 
+AI Usage: 
+- I asked ChatGPT to examine the audit logging code for CWE-778 (Insufficient Logging) and focus on actions performed by admins. Check whether the logging code identifies key details such as what actions were performed, what accounts where affected, and who made the changes. I also asked it to point out code that performs actions that are hard to trace. I then asked if there any other CWEs this finding could apply to and it mapped CWE-223 (Omission of Security Relevant Information) as well. AI was also used to help with the mapping of CWE’s to the findings of the automated scans as well. This made the analyses easier because it gave us examples of what to look for in the code during the manual reviews. I also ask for help with styling and formatting of charts for a clearing presentation of automated findings.
+
+
+
+
 * 4) CWE-924: Improper Enforcement of Message Integrity During Transmission in a Communication Channel
 
 * Related STRIDE Threat: Tampering
@@ -216,3 +222,5 @@ Payten - I started out the project by emphasizing picking the correct review str
 Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it.  
 
 Kauser Fatima - Initially, I felt uncertain about how to approach the code review, even with CodeQL results available. I struggled to connect the scan findings and relevant CWEs to our previous security diagrams. After examining the notification scenario, I focused on CWE-924 and CWE-770. Through this assignment, I learned how automated tools can guide manual investigation and how important it is to distinguish confirmed vulnerabilities from potential weaknesses and existing security controls. Overall, I found it useful to connect our assurance cases and threat models to actual source code and better understand how security mechanisms are implemented.
+
+Michael - I conducted a manual code review for findings that applied to CWE-778 (Insufficient Logging) and mapped CWE-223 (Omission of Security Relevant Information). I also worked with Tyler on some of the automated scans as well. This assignment showed me how through a code review can and should be. I do code reviews at work, but I was surprised by how much deeper I had to go for this assignment. At work, we mostly review findings from automated scans, so I don’t usually spend as much time going through the code myself. I think automated scans are extremely helpful, and reviewing the code manually gave me a better understanding of how Zulip works. It also taught me more things I should look out for when conducting code reviews in the future.
