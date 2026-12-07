@@ -252,7 +252,7 @@ everyone add a section based on there part
   * **Risk level:** Low. Zulip has multiple security checks to prevent unauthorized users from viewing message edit history. The function checks the organization's visibility policy and verifies message access before returning historical content. No confirmed vulnerability was identified during our review.
   * **Key findings:** Our review showed that Zulip uses authorization checks and visibility policies to protect sensitive message information, but these protections depend on everything working correctly. If these checks fail, users could potentially access previous versions of messages containing confidential information. We think that additional testing is needed to help make sure that message history remains protected across different user roles and permission settings.
 
-* CWE Mapping: CWE-863: Incorrect Authorization
+* CWE-863: Incorrect Authorization
   * **Risk level:** Low. The attachment access functions check file ownership, channel membership, and user permissions before allowing access. These checks help prevent unauthorized users from downloading private attachments.
   * **Key findings:** Zulip has multiple authorization checks to protect uploaded files, but because attachment access depends on different permissions and channel settings, additional testing would be useful to make sure users cannot access files they are not authorized to view.
 
