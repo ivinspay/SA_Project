@@ -208,7 +208,8 @@ everyone add a section based on there part
 
 
 ### OSS Project Pull Requests, Issues, Discussions  
-?
+As far as committing to any issues, our team didn't find any issues or discussions we felt comfortable enough with to comment on or open a new issue or provide any updated code or documentation. Zulip is steadily growing and has a fairly large code and user base with just over 1,000 open issues. If we were to make any contribution to Zulip now or in the future, we would try to find something in the authentication or account access section as I feel that is where we spent most of our time working.  
+  
 ## Collaboration  
 Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later.  
   
