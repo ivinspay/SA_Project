@@ -1,5 +1,5 @@
 ## Code Review Strategy  
-For our code review strategy, we decided to do __scenario-based__ for our manual code review and ___ for our automated code review.  
+For our code review strategy, we decided to do __scenario-based__ for our manual code review and __CodeQL, Semgrep, and Bandit__ for our automated code review.  
 
 ### What challenges did we expect before starting the code review?  
 * In terms of starting this part, it was essential for our team to pick the right code review strategy to set ourselves up for success. As we were considering check-list as an alternative, scenario based helped bring in all other aspects from previous sections as those were; assurance cases, mis-use cases, and threat modeling. This strategy is only effective as it defines the criteria for what its representing. Each member was tasked with looking at past scenarios from one of the three previous sections. This gives different perspective and reviewers, to look at the code and what hows its designed and what security flaws are brought to light. This is effective and shows that even in a system when 'no results are found' does not mean there are no flaws. So, by applying this knowledge to our project there will always be some type of improvement needed to be made.
@@ -176,8 +176,8 @@ Bandit reported 1,275 alerts on the Zulip commit with 14 high, 39 medium, and 1,
 | | **Total high-severity alerts** | | | **14** |
 
 Full Reports 
-- [CodeQL](reports/Semgrep.md)
-- [Semgrep](reports/CodeQL.md)
+- [CodeQL](reports/CodeQL.md)
+- [Semgrep](reports/Semgrep.md)
 - [Bandit](reports/Bandit.md)
   
 AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
@@ -186,11 +186,16 @@ AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
 everyone add a section based on there part
 
 * CWE Mapping: CWE-862: Missing Authorization
-* Risk level: Low, based on review of source code this component checks more permissions before allowing role changes. That is only negative if the name of user is changed to allow access so since the 'full name' function passes through more checks seems to be a positive outcome. 
-* Key findings: The impact of authorization checks are huge and if one is missing, could modify another user's account privileges to need to access any information needed. To note, this could be a bigger issue if no additional testing is done to analyze permissions checks more regularly through all aspects when looking at authorization. 
+  * **Risk level:** Low, based on review of source code this component checks more permissions before allowing role changes. That is only negative if the name of user is changed to allow access so since the 'full name' function passes through more checks seems to be a positive outcome. 
+  * **Key findings:** The impact of authorization checks are huge and if one is missing, could modify another user's account privileges to need to access any information needed. To note, this could be a bigger issue if no additional testing is done to analyze permissions checks more regularly through all aspects when looking at authorization.  
+
+* [CWE-532 Insertion of Sensitive Information into Log File](https://cwe.mitre.org/data/definitions/532.html)
+  * **Risk level:** Low and accepted in the case of Zulip, after looking at the examples that CodeQL came back with, most of the true positives came from management commands that required admin shell access. In the case where an attacker managed to get admin shell access, they would be able to print users' email addresses, API keys, but not the passwords due to the SALT point discussed in the earlier finding.  
+  * **Key findings:** Most findings for this CWE ended up being false positives. There were a total of 24 findings and 14 ended up being false positives. 3 involved production code logging identifiers or emails, 4 were management commands, and 3 were in test code.  
 
 ### OSS Project Pull Requests, Issues, Discussions  
 ?
 ## Collaboration  
-Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later. 
-Kauser Fatima- Initially, I felt uncertain about how to approach the code review, even with CodeQL results available. I struggled to connect the scan findings and relevant CWEs to our previous security diagrams. After examining the notification scenario, I focused on CWE-924 and CWE-770. Through this assignment, I learned how automated tools can guide manual investigation and how important it is to distinguish confirmed vulnerabilities from potential weaknesses and existing security controls. Overall, I found it useful to connect our assurance cases and threat models to actual source code and better understand how security mechanisms are implemented.
+Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later.  
+  
+Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it.  
