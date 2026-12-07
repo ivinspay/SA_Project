@@ -181,6 +181,8 @@ If these checks fail, sensitive information contained in previous versions of me
 * **Suggested Mitigation:**
 Continue testing message edit history access with different user roles and organization visibility settings. I would also verify that users cannot access message histories that they are not authorized to view and that restricted historical content is properly filtered.
 
+**AI Note:** I used ChatGPT to identify CWEs based on the CodeQL results.
+
 
 
 
