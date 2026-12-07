@@ -94,55 +94,54 @@ AI Usage:
 
 * 4) CWE-924: Improper Enforcement of Message Integrity During Transmission in a Communication Channel
 
-* Related STRIDE Threat: Tampering
+ Related STRIDE Threat: Tampering
 
-* Safety Mechanism: Zulip uses organization credentials and TLS certificate verification when communicating with its push notification bouncer.
+ Safety Mechanism: Zulip uses organization credentials and TLS certificate verification when communicating with its push notification bouncer.
 
-* Observation:
+  Observation:
 The send_to_push_bouncer() function in zerver/lib/remote_server.py sends requests using PushBouncerSession, with verify=True to enable TLS certificate verification. It also uses the organization's ID and key through HTTP Basic Authentication to authenticate requests to the bouncer. These measures help protect transmitted data against interception and unauthorized modification.
 
 <img width="707" height="761" alt="Screenshot 2026-12-06 at 9 51 01 PM" src="https://github.com/user-attachments/assets/64009d0b-5794-46b4-b55a-0afe52163a23" />
 
-* Potential Weaknesses:
+Potential Weaknesses:
 Although the reviewed implementation uses organization credentials and TLS certificate verification, further investigation would be needed to establish whether all notification communication paths consistently enforce equivalent authentication and message-integrity protections. The review did not establish whether all notification payloads receive additional validation before processing.
 
-* Risk and Security Impact:
+  Risk and Security Impact:
 If another notification communication path lacks adequate authentication or integrity protections, an attacker could potentially manipulate notification-related information or impersonate a trusted communication source. This could result in unauthorized notifications or altered notification information.
 
-* Finding:
+ Finding:
 No direct CWE-924 vulnerability was confirmed in the reviewed code. The implementation demonstrates existing transport-security measures that help protect the integrity and authenticity of server-to-bouncer communication.
 
-* Files Referenced:
--zerver/lib/remote_server.py
--zerver/lib/push_notifications.py
+ Files Referenced:
+zerver/lib/remote_server.py, zerver/lib/push_notifications.py
   
-* Suggestion and Mitigation:
-- Enforce HTTPS/TLS with certificate verification for all notification-related communication paths.
-- Maintain secure authentication between the Zulip server and push notification bouncer.
-- Validate notification requests and payloads before processing them.
-- Regularly review communication paths to ensure message integrity and authenticity protections are consistently applied.
+ Suggestion and Mitigation:
+  *Enforce HTTPS/TLS with certificate verification for all notification-related communication paths.
+  *Maintain secure authentication between the Zulip server and push notification bouncer.
+  *Validate notification requests and payloads before processing them.
+  *Regularly review communication paths to ensure message integrity and authenticity protections are consistently applied.
 
 * 5) CWE-770: Allocation of Resources Without Limits or Throttling
 
-* Related STRIDE Threat: Denial of Service
+ Related STRIDE Threat: Denial of Service
 
-* Safety Mechanism: Zulip implements rate limiting using the Generic Cell Rate Algorithm (GCRA), a leaky-bucket variant, with Redis tracking request timing and limits.
+Safety Mechanism: Zulip implements rate limiting using the Generic Cell Rate Algorithm (GCRA), a leaky-bucket variant, with Redis tracking request timing and limits.
 
-* Observation:
+Observation:
 Requests exceeding configured limits are rejected through RateLimitedError. The implementation also provides methods for manually blocking and unblocking entities and checking remaining API calls.
 
 <img width="708" height="740" alt="Screenshot 2026-12-06 at 10 08 15 PM" src="https://github.com/user-attachments/assets/eba33c52-baad-4d1f-9764-612b32456130" />
 
-* Potential Limitation:
+Potential Limitation:
 An attacker using a compromised account could potentially exhaust that account's request allowance, temporarily preventing the legitimate user from making requests. This could interfere with normal communication.
 
-* Finding:
+Finding:
 No direct CWE-770 vulnerability was confirmed in the reviewed code. The rate-limiting implementation demonstrates an existing protective mechanism, although the effects of compromised-account abuse warrant consideration.
 
-* Files Referenced:
+ Files Referenced:
 zerver/lib/rate_limiter.py
 
-* Suggestion and Mitigation:
+Suggestion and Mitigation:
 - Implement appropriate rate limiting to prevent excessive notification requests.
 - Establish resource limits for notification processing.
 - Monitor unusual notification request activity.
