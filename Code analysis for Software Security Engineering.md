@@ -86,35 +86,63 @@ Suggestion and Mitigation:
 -	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
 - Required that the operator be identified before making a change.
 
-Assurance Case: Notifications
+**CWE-924: Improper Enforcement of Message Integrity During Transmission in a Communication Channel**
 
-CWE-327: Use of a Broken or Risky Cryptographic Algorithm (and CWE-328: Use of Weak Hash) --> Claims: C1, C2
-C1: Push notifications reach only the intended recipient.
-C2: Notification content is unreadable in transit.
+Related STRIDE Threat: Tampering
 
-Evidence E1: End-to-end encryption (specifically Zulip's push notification payload encryption using PUSH_NOTIFICATION_ENCRYPTION_ONLINE / zlib + Fernet/AES symmetric encryption between the Zulip server, mobile push notification bouncer, and mobile client).
-Rebuttal R1 / R3: A malicious actor intercepts a message in transit, or weak/outdated cryptographic primitives expose notification payloads while routed through external push gateways (APNs/FCM/bouncer).
+Safety Mechanism: Zulip uses organization credentials and TLS certificate verification when communicating with its push notification bouncer.
 
-File referenced: zerver/lib/push_notifications.py (and zilencer/views.py for bouncer relay handling)
+Observation:
+The send_to_push_bouncer() function in zerver/lib/remote_server.py sends requests using PushBouncerSession, with verify=True to enable TLS certificate verification. It also uses the organization's ID and key through HTTP Basic Authentication to authenticate requests to the bouncer. These measures help protect transmitted data against interception and unauthorized modification.
 
-Description and Risk: Zulip encrypts mobile push notification payloads before forwarding them through the Zulip Mobile Push Notification Service (bouncer) to Apple (APNs) and Google (FCM) so that third-party push relays cannot read message content in transit (supporting C2 and E1). However, if any fallback path, legacy mobile client compatibility mode, or auxiliary token/digest calculation relies on weak cryptographic algorithms or hashing (CWE-327 / CWE-328), an attacker intercepting traffic (R1) or compromising a relay could weaken confidentiality guarantees.
+<img width="707" height="761" alt="Screenshot 2026-12-06 at 9 51 01 PM" src="https://github.com/user-attachments/assets/4b6acfe0-44b6-4707-ad47-3944420abb88" />
 
-Weaknesses / Code Check Areas: Verify that push payload encryption strictly enforces modern authenticated encryption (such as AES-GCM or Fernet with SHA-256 HMAC) and rejects unencrypted or legacy weak-cipher fallbacks for registered push devices.
+Potential Weaknesses:
+Although the reviewed implementation uses organization credentials and TLS certificate verification, further investigation would be needed to establish whether all notification communication paths consistently enforce equivalent authentication and message-integrity protections. The review did not establish whether all notification payloads receive additional validation before processing.
 
-CWE-338: Use of Cryptographically Weak PRNG (and CWE-330: Use of Insufficiently Random Values) --> Claims: C1, C3, C4
-C1: Push notifications reach only the intended recipient.
-C3: Only authenticated servers and devices can send/receive notifications.
-C4: Compromised accounts can be cut off.
+Risk and Security Impact:
+If another notification communication path lacks adequate authentication or integrity protections, an attacker could potentially manipulate notification-related information or impersonate a trusted communication source. This could result in unauthorized notifications or altered notification information.
 
-Evidence E2 / E3: Authenticated device/push registration (PushDeviceToken registration and per-device encryption keys) and API key/session/device token revocation upon account deactivation.
+Finding:
+No direct CWE-924 vulnerability was confirmed in the reviewed code. The implementation demonstrates existing transport-security measures that help protect the integrity and authenticity of server-to-bouncer communication.
 
-File referenced: zerver/views/push_notifications.py and zerver/lib/push_notifications.py
+Files Referenced:
+- zerver/lib/remote_server.py
+- zerver/lib/push_notifications.py
+  
+Suggestion and Mitigation:
+- Enforce HTTPS/TLS with certificate verification for all notification-related communication paths.
+- Maintain secure authentication between the Zulip server and push notification bouncer.
+- Validate notification requests and payloads before processing them.
+- Regularly review communication paths to ensure message integrity and authenticity protections are consistently applied.
 
-Description and Risk: When a mobile device registers to receive push notifications, Zulip associates a device token (apns_device_token / gcm_registration_id) and symmetric encryption key with the authenticated user session (C3 / E3), and revokes/unregisters those device tokens when a user logs out or deactivates their account (C4 / E2). If per-device encryption keys, challenge nonces, or push registration identifiers were generated using a non-cryptographic PRNG (like Python's standard random module instead of secrets or os.urandom), an attacker could predict device registration secrets or hijack push notification delivery intended for another recipient (C1).
+**CWE-770: Allocation of Resources Without Limits or Throttling**
 
-Suggestion and Mitigation: Ensure all push device encryption keys and registration secrets are generated exclusively via secrets.token_bytes() / os.urandom(), and confirm PushDeviceToken records are immediately invalidated during user deactivation or session revocation.
+Related STRIDE Threat: Denial of Service
 
-**AI Note:** I initially used Gemini to map specific CWEs to the CodeQL results, then looking at the assurance cases, used Gemini to map the assurance cases and specific CWEs.
+Safety Mechanism: Zulip implements rate limiting using the Generic Cell Rate Algorithm (GCRA), a leaky-bucket variant, with Redis tracking request timing and limits.
+
+Observation:
+Requests exceeding configured limits are rejected through RateLimitedError. The implementation also provides methods for manually blocking and unblocking entities and checking remaining API calls.
+
+<img width="708" height="740" alt="Screenshot 2026-12-06 at 10 08 15 PM" src="https://github.com/user-attachments/assets/b7b67da2-dd03-4a10-901d-fb51117dd908" />
+
+Potential Limitation:
+An attacker using a compromised account could potentially exhaust that account's request allowance, temporarily preventing the legitimate user from making requests. This could interfere with normal communication.
+
+Finding:
+No direct CWE-770 vulnerability was confirmed in the reviewed code. The rate-limiting implementation demonstrates an existing protective mechanism, although the effects of compromised-account abuse warrant consideration.
+
+Files Referenced:
+- zerver/lib/rate_limiter.py
+
+Suggestion and Mitigation:
+- Implement appropriate rate limiting to prevent excessive notification requests.
+- Establish resource limits for notification processing.
+- Monitor unusual notification request activity.
+- Ensure that excessive requests cannot prevent legitimate notifications from being processed and delivered.
+
+**AI Note:** I initially used Gemini to map specific CWEs to the CodeQL results. Then, by looking at the assurance cases and threat models, I used Gemini to map the threat models and assurance case (Notifications) to specific CWEs. Later, I used ChatGPT to clarify and make the connections clearer.
 
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
@@ -165,3 +193,4 @@ everyone add a section based on there part
 ?
 ## Collaboration  
 Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later. 
+Kauser Fatima- Initially, I felt uncertain about how to approach the code review, even with CodeQL results available. I struggled to connect the scan findings and relevant CWEs to our previous security diagrams. After examining the notification scenario, I focused on CWE-924 and CWE-770. Through this assignment, I learned how automated tools can guide manual investigation and how important it is to distinguish confirmed vulnerabilities from potential weaknesses and existing security controls. Overall, I found it useful to connect our assurance cases and threat models to actual source code and better understand how security mechanisms are implemented.
