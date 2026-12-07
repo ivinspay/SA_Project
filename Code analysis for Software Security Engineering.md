@@ -156,6 +156,11 @@ zerver/lib/rate_limiter.py
 * **Code Location:** zerver/lib/upload.py (validate_attachment_request()) and zerver/views/upload.py (serve_file())
 * **Evidence:**
 We examined how Zulip handles authorization when users attempt to access uploaded attachments, during our manual code review. The validate_attachment_request() function checks for several conditions, including file ownership, channel membership, direct message recipients, and user permissions. If a user does not meet the authorization requirements, access is denied. The serve_file() function will then return a 403 Forbidden message or redirect an anonymous user to the login page.
+![Validate Attachment Request](images/CWE863part2.png)
+
+![Serve File](images/CWE863.png)
+
+
 * **Potential Weakness:**
 Although Zulip has several authorization checks, the complexity of these checks could make it difficult to make sure that permissions are being enforced. For example, attachment access depends on several conditions including the channels a user is subscribed to, message history, and group membership. I think that these conditions should be tested to ensure users cannot access attachments after their permissions change.
 * **Risk:**
@@ -168,6 +173,7 @@ To try to mitigate any risks, I would continue testing attachment authorization 
 * **Code Location:** zerver/views/message_edit.py
 * **Evidence:**
 We examined the get_message_edit_history() function to determine how Zulip protects sensitive message information. The function checks the organization's message edit history visibility policy before allowing access. It also calls access_message() to verify access to the requested message and uses visible_edit_history_for_message() to filter which historical information can be returned.
+![Message Edit History](images/CWE200.png)
 * **Potential Weakness:**
 Although Zulip has security controls in place, the protection of message edit history depends on multiple functions working correctly. If message access permissions or visibility policies are not enforced correctly, users could potentially view historical message content that they should not have access to.
 * **Risk:**
