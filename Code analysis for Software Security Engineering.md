@@ -180,7 +180,7 @@ Full Reports
 - [Semgrep](reports/Semgrep.md)
 - [Bandit](reports/Bandit.md)
   
-AI Usage: Asked ChatGPT To create seperate markdown reports for each scan
+AI Usage: Asked ChatGPT To create separate markdown reports for each scan. I also asked for help with mapping CWE's to findings in the automated scans. 
 
 ### Summary of Key Findings (CWE Mappings, Risk Levels, etc.)  
 everyone add a section based on there part
@@ -192,6 +192,20 @@ everyone add a section based on there part
 * [CWE-532 Insertion of Sensitive Information into Log File](https://cwe.mitre.org/data/definitions/532.html)
   * **Risk level:** Low and accepted in the case of Zulip, after looking at the examples that CodeQL came back with, most of the true positives came from management commands that required admin shell access. In the case where an attacker managed to get admin shell access, they would be able to print users' email addresses, API keys, but not the passwords due to the SALT point discussed in the earlier finding.  
   * **Key findings:** Most findings for this CWE ended up being false positives. There were a total of 24 findings and 14 ended up being false positives. 3 involved production code logging identifiers or emails, 4 were management commands, and 3 were in test code.  
+
+* CWE-327 – Use of a Broken or Risky Cryptographic Algorithm 
+  * **Risk level:** High according to Bandit and CodeQl. Some parts of the Zulip application are using SHA-1 which is a weak hashing algorithm. If the system depends on different user objects producing different hashes, to user’s objects producing the same hash could cause serious security issues.  
+  * **Key findings:** Zulip uses this hashing algorithms to turn email address into cache keys so that user and bot profiles can be accessed quicker. We still need to confirm if hash collisions occur in the app during runtime to accurately assess this finding. 
+
+* CWE- 778 – Insufficient Logging
+  * **Risk level:** Low because this command requires server access and the main risk focuses on whether the change is traceable. 
+  * **Key findings:** When someone grants or removes permissions to create users, Zulip records the affected account, the changed and the time. However, it leaves out who made the change. If multiple people manage the server, the log would not be able to identify who made the change. Recording who made the change would resolve this issue and ensure non-repudiation.  
+
+* CWE- 89 – SQL Injection 
+  * **Risk level:** High according to the Semgrep report. Semgrep rated 49 SQL alerts as high. However, after looking at the code, this finding could be rated a low risk because of how Zulip’s code for messaging is implemented. 
+  * **Key findings:** SQL injections occur when unauthorized data is interpreted as SQL code instead regular of data. This vulnerability could allow unauthorized users to read or change data they should not have access to. The flagged Zulip code only allows the user to click the Mark as Read button for messages. This only triggers the instructions that are already written in the code. It does not allow the user to input data that could make changes to the database. More review is still needed.
+
+
 
 ### OSS Project Pull Requests, Issues, Discussions  
 ?
