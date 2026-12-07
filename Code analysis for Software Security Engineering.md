@@ -86,9 +86,63 @@ Suggestion and Mitigation:
 -	If this change is automated through a script, record the service account that made the change as the acting user so that the action can be traced back to a source. 
 - Required that the operator be identified before making a change.
 
-AI Usage: 
-- I asked ChatGPT to examine the audit logging code for CWE-778 (Insufficient Logging) and focus on actions performed by admins. Check whether the logging code identifies key details such as what actions were performed, what accounts where affected, and who made the changes. I also asked it to point out code that performs actions that are hard to trace. I then asked if there any other CWEs this finding could apply to and it mapped CWE-223 (Omission of Security Relevant Information) as well. AI was also used to help with the mapping of CWE’s to the findings of the automated scans as well. This made the analyses easier because it gave us examples of what to look for in the code during the manual reviews. I also ask for help with styling and formatting of charts for a clearing presentation of automated findings.
+* 4) CWE-924: Improper Enforcement of Message Integrity During Transmission in a Communication Channel
 
+* Related STRIDE Threat: Tampering
+
+* Safety Mechanism: Zulip uses organization credentials and TLS certificate verification when communicating with its push notification bouncer.
+
+* Observation:
+The send_to_push_bouncer() function in zerver/lib/remote_server.py sends requests using PushBouncerSession, with verify=True to enable TLS certificate verification. It also uses the organization's ID and key through HTTP Basic Authentication to authenticate requests to the bouncer. These measures help protect transmitted data against interception and unauthorized modification.
+
+<img width="707" height="761" alt="Screenshot 2026-12-06 at 9 51 01 PM" src="https://github.com/user-attachments/assets/64009d0b-5794-46b4-b55a-0afe52163a23" />
+
+* Potential Weaknesses:
+Although the reviewed implementation uses organization credentials and TLS certificate verification, further investigation would be needed to establish whether all notification communication paths consistently enforce equivalent authentication and message-integrity protections. The review did not establish whether all notification payloads receive additional validation before processing.
+
+* Risk and Security Impact:
+If another notification communication path lacks adequate authentication or integrity protections, an attacker could potentially manipulate notification-related information or impersonate a trusted communication source. This could result in unauthorized notifications or altered notification information.
+
+* Finding:
+No direct CWE-924 vulnerability was confirmed in the reviewed code. The implementation demonstrates existing transport-security measures that help protect the integrity and authenticity of server-to-bouncer communication.
+
+* Files Referenced:
+-zerver/lib/remote_server.py
+-zerver/lib/push_notifications.py
+  
+* Suggestion and Mitigation:
+- Enforce HTTPS/TLS with certificate verification for all notification-related communication paths.
+- Maintain secure authentication between the Zulip server and push notification bouncer.
+- Validate notification requests and payloads before processing them.
+- Regularly review communication paths to ensure message integrity and authenticity protections are consistently applied.
+
+* 5) CWE-770: Allocation of Resources Without Limits or Throttling
+
+* Related STRIDE Threat: Denial of Service
+
+* Safety Mechanism: Zulip implements rate limiting using the Generic Cell Rate Algorithm (GCRA), a leaky-bucket variant, with Redis tracking request timing and limits.
+
+* Observation:
+Requests exceeding configured limits are rejected through RateLimitedError. The implementation also provides methods for manually blocking and unblocking entities and checking remaining API calls.
+
+<img width="708" height="740" alt="Screenshot 2026-12-06 at 10 08 15 PM" src="https://github.com/user-attachments/assets/eba33c52-baad-4d1f-9764-612b32456130" />
+
+* Potential Limitation:
+An attacker using a compromised account could potentially exhaust that account's request allowance, temporarily preventing the legitimate user from making requests. This could interfere with normal communication.
+
+* Finding:
+No direct CWE-770 vulnerability was confirmed in the reviewed code. The rate-limiting implementation demonstrates an existing protective mechanism, although the effects of compromised-account abuse warrant consideration.
+
+* Files Referenced:
+zerver/lib/rate_limiter.py
+
+* Suggestion and Mitigation:
+- Implement appropriate rate limiting to prevent excessive notification requests.
+- Establish resource limits for notification processing.
+- Monitor unusual notification request activity.
+- Ensure that excessive requests cannot prevent legitimate notifications from being processed and delivered.
+
+**AI Note:** I initially used Gemini to map specific CWEs to the CodeQL results. Then, by looking at the assurance cases and threat models, I used Gemini to map the threat models and assurance case (Notifications) to specific CWEs. Later, I used ChatGPT to clarify and make the connections clearer.
 
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
@@ -158,6 +212,6 @@ everyone add a section based on there part
 ## Collaboration  
 Payten - I started out the project by emphasizing picking the correct review strategy for our specific project architecture. This then led the team to looking at past mis-use, assurance, and threat modeling from there sections. Next, each looked at what weakness each claim or case brought and analyzed how the code played a huge part in terms of design of overall security mechanisms. I also then explained how the code review helped anticipated challenge of code review. Most times challenges arise or ones you did not knew existed until experimenting with factors and looking at what is given in terms of source code. Since the use of scanning tool saved overall time that helped get to needed files faster to then explore those instead of going through thousands of resources to finally answer question at hand. Lastly, I added a CWE-862 about missing authorization that connected to my assurance case of authorization issues. The overall source code looked strong, but the lack of constant permissions checks will be a negative impact for Zulip if not implemented sooner than later.  
   
-Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it. 
+Tyler - I worked with Michael on verifying the Semgrep results were accurate by running the same test he ran. We had to spin up VMs to run the automated code scan but after getting those spun up and running the tests, we ended up getting the same results and same number of findings. After this, I got the CodeQL test running and started looking into the results of that scan. I then worked on documenting my findings after the scan and understanding how to navigate the Zulip codebase with the help of AI while looking through the CodeQL results. I have also spent some time looking at and documenting what CWE-532 is and the risk associated with it.  
 
-Michael - I conducted a manual code review for findings that applied to CWE-778 (Insufficient Logging) and mapped CWE-223 (Omission of Security Relevant Information). I also worked with Tyler on some of the automated scans as well. This assignment showed me how through a code review can and should be. I do code reviews at work, but I was surprised by how much deeper I had to go for this assignment. At work, we mostly review findings from automated scans, so I don’t usually spend as much time going through the code myself. I think automated scans are extremely helpful, and reviewing the code manually gave me a better understanding of how Zulip works. It also taught me more things I should look out for when conducting code reviews in the future.
+Kauser Fatima - Initially, I felt uncertain about how to approach the code review, even with CodeQL results available. I struggled to connect the scan findings and relevant CWEs to our previous security diagrams. After examining the notification scenario, I focused on CWE-924 and CWE-770. Through this assignment, I learned how automated tools can guide manual investigation and how important it is to distinguish confirmed vulnerabilities from potential weaknesses and existing security controls. Overall, I found it useful to connect our assurance cases and threat models to actual source code and better understand how security mechanisms are implemented.
