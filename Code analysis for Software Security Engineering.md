@@ -150,6 +150,35 @@ zerver/lib/rate_limiter.py
 
 **AI Note:** I initially used Gemini to map specific CWEs to the CodeQL results. Then, by looking at the assurance cases and threat models, I used Gemini to map the threat models and assurance case (Notifications) to specific CWEs. Later, I used ChatGPT to clarify and make the connections clearer.
 
+**6) CWE-863: Incorrect Authorization**
+ 
+* **Related Threat Model:** Zulip Sign-in, Messaging and Attachments
+* **Code Location:** zerver/lib/upload.py (validate_attachment_request()) and zerver/views/upload.py (serve_file())
+* **Evidence:**
+We examined how Zulip handles authorization when users attempt to access uploaded attachments, during our manual code review. The validate_attachment_request() function checks for several conditions, including file ownership, channel membership, direct message recipients, and user permissions. If a user does not meet the authorization requirements, access is denied. The serve_file() function will then return a 403 Forbidden message or redirect an anonymous user to the login page.
+* **Potential Weakness:**
+Although Zulip has several authorization checks, the complexity of these checks could make it difficult to make sure that permissions are being enforced. For example, attachment access depends on several conditions including the channels a user is subscribed to, message history, and group membership. I think that these conditions should be tested to ensure users cannot access attachments after their permissions change.
+* **Risk:**
+If any of these authorization checks are incorrectly configured, unauthorized users could possibly access private attachments. This could lead to sensitive information being exposed or downloaded without permission.
+* **Suggested Mitigation:**
+To try to mitigate any risks, I would continue testing attachment authorization with different user roles and permission levels. I would test whether users who leave private channels or lose access to specific messages can still download attachments that they should no longer have access to. Additional automated tests could help verify that authorization remains consistent when permissions change.
+
+**7) CWE-200: Exposure of Sensitive Information to an Unauthorized Actor**
+* **Related Threat Model:** Zulip Sign-in, Messaging and Attachments
+* **Code Location:** zerver/views/message_edit.py
+* **Evidence:**
+We examined the get_message_edit_history() function to determine how Zulip protects sensitive message information. The function checks the organization's message edit history visibility policy before allowing access. It also calls access_message() to verify access to the requested message and uses visible_edit_history_for_message() to filter which historical information can be returned.
+* **Potential Weakness:**
+Although Zulip has security controls in place, the protection of message edit history depends on multiple functions working correctly. If message access permissions or visibility policies are not enforced correctly, users could potentially view historical message content that they should not have access to.
+* **Risk:**
+If these checks fail, sensitive information contained in previous versions of messages could be exposed. This could be very dangerous if a user edited a message to remove confidential information.
+* **Suggested Mitigation:**
+Continue testing message edit history access with different user roles and organization visibility settings. I would also verify that users cannot access message histories that they are not authorized to view and that restricted historical content is properly filtered.
+
+
+
+
+
 ## Findings from our Automated Code Scanning  
 For one of our automated code scanning tools, we decided to use CodeQL built into GitHub. After forking Zulip into a test repository and running a CodeQL scan, it came back with 70 findings. 64 highs, 6 mediums, and 5 were marked with “Test”.  
 ![codeql_results](images/codeql_results.png)  
