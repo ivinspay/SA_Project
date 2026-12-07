@@ -245,6 +245,14 @@ everyone add a section based on there part
 * CWE- 89 – SQL Injection 
   * **Risk level:** High according to the Semgrep report. Semgrep rated 49 SQL alerts as high. However, after looking at the code, this finding could be rated a low risk because of how Zulip’s code for messaging is implemented. 
   * **Key findings:** SQL injections occur when unauthorized data is interpreted as SQL code instead regular of data. This vulnerability could allow unauthorized users to read or change data they should not have access to. The flagged Zulip code only allows the user to click the Mark as Read button for messages. This only triggers the instructions that are already written in the code. It does not allow the user to input data that could make changes to the database. More review is still needed.
+ 
+* CWE-200: Exposure of Sensitive Information to an Unauthorized Actor
+* **Risk level:** Low. Zulip has multiple security checks to prevent unauthorized users from viewing message edit history. The function checks the organization's visibility policy and verifies message access before returning historical content. No confirmed vulnerability was identified during our review.
+* **Key findings:** Our review showed that Zulip uses authorization checks and visibility policies to protect sensitive message information, but these protections depend on everything working correctly. If these checks fail, users could potentially access previous versions of messages containing confidential information. We think that additional testing is needed to help make sure that message history remains protected across different user roles and permission settings.
+
+* CWE Mapping: CWE-863: Incorrect Authorization
+* **Risk level:** Low. The attachment access functions check file ownership, channel membership, and user permissions before allowing access. These checks help prevent unauthorized users from downloading private attachments.
+* **Key findings:** Zulip has multiple authorization checks to protect uploaded files, but because attachment access depends on different permissions and channel settings, additional testing would be useful to make sure users cannot access files they are not authorized to view.
 
 
 
